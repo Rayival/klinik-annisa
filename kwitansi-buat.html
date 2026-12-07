@@ -320,6 +320,13 @@
                 </button>
             `).join('');
 
+            const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('pasien')) {
+                    document.getElementById('no_pasien').value = urlParams.get('pasien');
+                }
+                if (urlParams.get('dokter')) {
+                    document.getElementById('kode_dokter').value = urlParams.get('dokter');
+                }
             updatePreview();
         }
 
