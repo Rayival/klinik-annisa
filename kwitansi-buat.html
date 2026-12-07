@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buat Kwitansi — Klinik Annisa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="assets/css/custom.css" rel="stylesheet">
+    <style>
+        .receipt-paper {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-top: 6px solid #0f766e;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+            font-size: 0.88rem;
+        }
+        @media print {
+            .area-form-kasir {
+                display: none !important;
+            }
+            .area-preview-kwitansi {
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 0 0 100% !important;
+            }
+            .receipt-paper {
+                box-shadow: none !important;
+                border: 1px solid #000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar-wrapper no-print" id="sidebarMenu">
+        <div class="sidebar-brand d-flex align-items-center gap-3">
+            <div class="bg-white text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                <i class="bi bi-heart-pulse-fill fs-5"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 fw-bold text-white">Klinik Annisa</h6>
+                <small class="text-white-50" style="font-size: 0.75rem;">SIM Klinik & Apotek</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav mt-3">
+            <div class="px-4 mb-2 text-uppercase text-white-50" style="font-size: 0.7rem; letter-spacing: 0.08em;">Menu Utama</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="pasien.html"><i class="bi bi-people-fill"></i> Data Pasien</a></li>
+                <li class="nav-item"><a class="nav-link" href="dokter.html"><i class="bi bi-person-badge-fill"></i> Data Dokter</a></li>
+                <li class="nav-item"><a class="nav-link" href="obat.html"><i class="bi bi-capsule"></i> Data Obat</a></li>
+            </ul>
+            <div class="px-4 mt-4 mb-2 text-uppercase text-white-50" style="font-size: 0.7rem; letter-spacing: 0.08em;">Transaksi & Laporan</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link active" href="kwitansi-buat.html"><i class="bi bi-receipt-cutoff"></i> Buat Kwitansi</a></li>
+                <li class="nav-item"><a class="nav-link" href="kwitansi-riwayat.html"><i class="bi bi-clock-history"></i> Riwayat Kwitansi</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="topbar-clinic bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center no-print">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-secondary d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+                <div>
+                    <h5 class="mb-0 fw-bold">Kasir & Pembuatan Kwitansi</h5>
+                    <small class="text-muted">Input pemeriksaan dokter, multi-resep obat, dan cetak kwitansi</small>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="kwitansi-riwayat.html" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3">
+                    <i class="bi bi-clock-history me-1"></i> Riwayat Kwitansi
+                </a>
+            </div>
+        </header>
+
+        <main class="p-4">
+            <div class="row g-4">
+                <div class="col-lg-6 area-form-kasir no-print">
+                    <form id="formKwitansi" class="card-clinic p-4">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-primary">1. Informasi Transaksi & Pemeriksaan</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">No. Kwitansi</label>
+                                <input type="text" id="no_kwitansi" class="form-control font-mono fw-bold bg-light" readonly required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Tanggal *</label>
+                                <input type="date" id="tgl_kwitansi" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Metode Bayar</label>
+                                <select id="metode_bayar" class="form-select">
+                                    <option value="Tunai">Tunai</option>
+                                    <option value="QRIS">QRIS</option>
+                                    <option value="Transfer">Transfer</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Cabang Klinik *</label>
+                                <select id="id_klinik" class="form-select" required></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Pilih Pasien *</label>
+                                <select id="no_pasien" class="form-select" required>
+                                    <option value="">-- Pilih Pasien --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Pilih Dokter *</label>
+                                <select id="kode_dokter" class="form-select" required>
+                                    <option value="">-- Pilih Dokter --</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Keluhan / Catatan Diagnosa</label>
+                                <input type="text" id="keluhan" class="form-control" placeholder="Contoh: Batuk berdahak dan demam">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                            <h6 class="fw-bold mb-0 text-primary">2. Rincian Resep Obat (Multi-Item)</h6>
+                            <span class="badge badge-soft-teal font-mono" id="badgeJumlahItem">0 Item Obat</span>
+                        </div>
+
+                        <div class="row g-2 align-items-end mb-2">
+                            <div class="col-md-7">
+                                <label class="form-label small fw-semibold">Pilih Obat dari Katalog</label>
+                                <select id="pilihObat" class="form-select">
+                                    <option value="">-- Pilih Obat --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Qty</label>
+                                <input type="number" id="qtyObat" class="form-control font-mono text-center" min="1" value="1">
+                            </div>
+                            <div class="col-md-3 d-grid">
+                                <button type="button" onclick="tambahItemObat()" class="btn btn-primary fw-semibold">
+                                    <i class="bi bi-plus-circle me-1"></i> Tambah
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <small class="text-muted d-block mb-1" style="font-size: 0.75rem;">Tambah Cepat (1 Klik):</small>
+                            <div id="quickAddObat" class="d-flex flex-wrap gap-1"></div>
+                        </div>
+
+                        <div class="table-responsive border rounded-3 mb-4">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr class="small text-muted">
+                                        <th class="ps-3">Obat</th>
+                                        <th class="text-end">Harga</th>
+                                        <th class="text-center" style="width: 110px;">Qty</th>
+                                        <th class="text-end">Jumlah</th>
+                                        <th class="text-center">Hapus</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyKeranjangObat">
+                                    <tr><td colspan="5" class="text-center text-muted small py-3">Belum ada obat ditambahkan</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary py-2 fw-bold" id="btnSimpanKwitansi">
+                                <i class="bi bi-check2-circle me-1"></i> Simpan Transaksi & Terbitkan Kwitansi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-lg-6 area-preview-kwitansi">
+                    <div class="d-flex justify-content-between align-items-center mb-2 no-print">
+                        <span class="small fw-semibold text-muted"><i class="bi bi-eye me-1"></i> Pratinjau Kwitansi (Live)</span>
+                        <button type="button" onclick="window.print()" class="btn btn-outline-dark btn-sm">
+                            <i class="bi bi-printer me-1"></i> Cetak Pratinjau
+                        </button>
+                    </div>
+
+                    <div class="receipt-paper p-4 rounded-3">
+                        <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+                            <div>
+                                <h5 class="fw-bold mb-0 text-uppercase" id="prevNamaKlinik">KLINIK ANNISA</h5>
+                                <div class="small text-muted" id="prevAlamatKlinik">Jl. Percetakan Negara No. 2, Jakarta</div>
+                                <div class="small text-muted" id="prevTelpKlinik">Telp: (021) 4248951</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-primary px-3 py-2">KWITANSI PEMBAYARAN</span>
+                                <div class="font-mono fw-bold mt-2">No: <span id="prevNoKwitansi">K1</span></div>
+                                <div class="small text-muted">Tgl: <span id="prevTgl">-</span></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3 pb-3 border-bottom small">
+                            <div class="col-6">
+                                <table class="table table-borderless table-sm mb-0">
+                                    <tr><td class="text-muted ps-0" style="width: 95px;">No. Pasien</td><td>: <strong class="font-mono" id="prevNoPasien">-</strong></td></tr>
+                                    <tr><td class="text-muted ps-0">Nama Pasien</td><td>: <strong id="prevNamaPasien">-</strong></td></tr>
+                                    <tr><td class="text-muted ps-0">Alamat</td><td>: <span id="prevAlamatPasien">-</span></td></tr>
+                                    <tr><td class="text-muted ps-0">Telp</td><td>: <span id="prevTelpPasien">-</span></td></tr>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-borderless table-sm mb-0">
+                                    <tr><td class="text-muted ps-0" style="width: 95px;">Kode Dokter</td><td>: <strong class="font-mono" id="prevKodeDokter">-</strong></td></tr>
+                                    <tr><td class="text-muted ps-0">Nama Dokter</td><td>: <strong id="prevNamaDokter">-</strong></td></tr>
+                                    <tr><td class="text-muted ps-0">Spesialis</td><td>: <span id="prevSpesialis">-</span></td></tr>
+                                    <tr><td class="text-muted ps-0">Tarif</td><td>: <strong class="font-mono" id="prevTarifDokter">Rp 0</strong></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="fw-bold small mb-2">Rincian Obat:</div>
+                            <table class="table table-bordered table-sm mb-0 small">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Kode</th>
+                                        <th>Nama Obat</th>
+                                        <th class="text-end">Harga</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Jumlah</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="prevTabelObat">
+                                    <tr><td colspan="5" class="text-center text-muted py-2">Tidak ada obat</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="row justify-content-end">
+                            <div class="col-sm-7">
+                                <table class="table table-borderless table-sm mb-0 small">
+                                    <tr>
+                                        <td class="text-muted">Biaya Konsultasi Dokter</td>
+                                        <td class="text-end font-mono fw-semibold" id="prevRingkasDokter">Rp 0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Total Obat</td>
+                                        <td class="text-end font-mono fw-semibold" id="prevTotalObat">Rp 0</td>
+                                    </tr>
+                                    <tr class="border-top">
+                                        <td class="fw-bold fs-6 pt-2">Total Bayar</td>
+                                        <td class="text-end font-mono fw-bold fs-6 text-primary pt-2" id="prevTotalBayar">Rp 0</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-end small text-muted">
+                            <div>Metode Pembayaran: <strong id="prevMetode">Tunai</strong></div>
+                            <div class="text-center" style="width: 150px;">
+                                <div>Kasir / Admin</div>
+                                <div style="height: 45px;"></div>
+                                <div class="border-top pt-1">( ......................... )</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script>
+        let listKlinik = [];
+        let listPasien = [];
+        let listDokter = [];
+        let listObat = [];
+        let keranjangObat = [];
+
+        async function initFormKasir() {
+            document.getElementById('tgl_kwitansi').value = new Date().toISOString().split('T')[0];
+
+            const [resKlinik, resPasien, resDokter, resObat, resKwitansi] = await Promise.all([
+                window.db.from('klinik').select('*').order('id_klinik'),
+                window.db.from('pasien').select('*').order('no_pasien'),
+                window.db.from('dokter').select('*').eq('status_aktif', true).order('kode_dokter'),
+                window.db.from('obat').select('*').gt('stok', 0).order('kode_obat'),
+                window.db.from('kwitansi').select('no_kwitansi')
+            ]);
+
+            listKlinik = resKlinik.data || [];
+            listPasien = resPasien.data || [];
+            listDokter = resDokter.data || [];
+            listObat = resObat.data || [];
+
+            const existingKwitansi = resKwitansi.data || [];
+            const maxNum = existingKwitansi.reduce((max, k) => {
+                const n = parseInt(k.no_kwitansi.replace(/\D/g, '')) || 0;
+                return n > max ? n : max;
+            }, 0);
+            document.getElementById('no_kwitansi').value = 'K' + (maxNum + 1);
+
+            document.getElementById('id_klinik').innerHTML = listKlinik.map(k => 
+                `<option value="${k.id_klinik}">${k.nama_klinik} (${k.kota})</option>`
+            ).join('');
+
+            document.getElementById('no_pasien').innerHTML = '<option value="">-- Pilih Pasien --</option>' + 
+                listPasien.map(p => `<option value="${p.no_pasien}">${p.no_pasien} — ${p.nama_pasien}</option>`).join('');
+
+            document.getElementById('kode_dokter').innerHTML = '<option value="">-- Pilih Dokter --</option>' + 
+                listDokter.map(d => `<option value="${d.kode_dokter}">${d.kode_dokter} — ${d.nama_dokter} (${d.spesialis})</option>`).join('');
+
+            document.getElementById('pilihObat').innerHTML = '<option value="">-- Pilih Obat --</option>' + 
+                listObat.map(o => `<option value="${o.kode_obat}">${o.kode_obat} — ${o.nama_obat} (${formatRupiah(o.harga)} | Stok: ${o.stok})</option>`).join('');
+
+            document.getElementById('quickAddObat').innerHTML = listObat.slice(0, 6).map(o => `
+                <button type="button" onclick="tambahObatCepat('${o.kode_obat}')" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.75rem;">
+                    + ${o.nama_obat}
+                </button>
+            `).join('');
+
+            updatePreview();
+        }
+
+        function prosesMasukKeranjang(kodeObat, qty) {
+            const obatMaster = listObat.find(o => o.kode_obat === kodeObat);
+            if (!obatMaster) return;
+
+            const existing = keranjangObat.find(item => item.kode_obat === kodeObat);
+            const totalQty = (existing ? existing.qty : 0) + qty;
+
+            if (totalQty > obatMaster.stok) {
+                Swal.fire('Stok Tidak Cukup', `Stok ${obatMaster.nama_obat} hanya tersisa ${obatMaster.stok} ${obatMaster.satuan}.`, 'error');
+                return;
+            }
+
+            if (existing) {
+                existing.qty = totalQty;
+                existing.jumlah = existing.qty * existing.harga;
+            } else {
+                keranjangObat.push({
+                    kode_obat: obatMaster.kode_obat,
+                    nama_obat: obatMaster.nama_obat,
+                    harga: Number(obatMaster.harga),
+                    qty: qty,
+                    jumlah: Number(obatMaster.harga) * qty
+                });
+            }
+
+            renderKeranjang();
+            updatePreview();
+        }
+
+        function tambahItemObat() {
+            const selectEl = document.getElementById('pilihObat');
+            const qtyEl = document.getElementById('qtyObat');
+            const kodeObat = selectEl.value;
+            const qty = parseInt(qtyEl.value) || 0;
+
+            if (!kodeObat || qty <= 0) {
+                Swal.fire('Perhatian', 'Pilih obat dan masukkan jumlah (Qty) minimal 1.', 'warning');
+                return;
+            }
+
+            prosesMasukKeranjang(kodeObat, qty);
+            selectEl.value = '';
+            qtyEl.value = 1;
+        }
+
+        function tambahObatCepat(kodeObat) {
+            prosesMasukKeranjang(kodeObat, 1);
+        }
+
+        function ubahQtyItem(kodeObat, delta) {
+            const item = keranjangObat.find(i => i.kode_obat === kodeObat);
+            const obatMaster = listObat.find(o => o.kode_obat === kodeObat);
+            if (!item || !obatMaster) return;
+
+            const qtyBaru = item.qty + delta;
+            if (qtyBaru <= 0) {
+                hapusItemObat(kodeObat);
+                return;
+            }
+            if (qtyBaru > obatMaster.stok) {
+                Swal.fire('Batas Stok', `Maksimal stok tersedia ${obatMaster.stok} ${obatMaster.satuan}.`, 'warning');
+                return;
+            }
+
+            item.qty = qtyBaru;
+            item.jumlah = item.qty * item.harga;
+            renderKeranjang();
+            updatePreview();
+        }
+
+        function hapusItemObat(kodeObat) {
+            keranjangObat = keranjangObat.filter(item => item.kode_obat !== kodeObat);
+            renderKeranjang();
+            updatePreview();
+        }
+
+        function renderKeranjang() {
+            const tbody = document.getElementById('tbodyKeranjangObat');
+            document.getElementById('badgeJumlahItem').textContent = `${keranjangObat.length} Jenis Obat`;
+
+            if (keranjangObat.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted small py-3">Belum ada obat ditambahkan</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = keranjangObat.map(item => `
+                <tr class="small">
+                    <td class="ps-3 fw-medium">${item.nama_obat} <span class="text-muted font-mono">(${item.kode_obat})</span></td>
+                    <td class="text-end font-mono">${formatRupiah(item.harga)}</td>
+                    <td class="text-center">
+                        <div class="input-group input-group-sm justify-content-center" style="width: 95px; margin: 0 auto;">
+                            <button type="button" onclick="ubahQtyItem('${item.kode_obat}', -1)" class="btn btn-outline-secondary px-2">-</button>
+                            <span class="input-group-text bg-white font-mono px-2">${item.qty}</span>
+                            <button type="button" onclick="ubahQtyItem('${item.kode_obat}', 1)" class="btn btn-outline-secondary px-2">+</button>
+                        </div>
+                    </td>
+                    <td class="text-end font-mono fw-semibold">${formatRupiah(item.jumlah)}</td>
+                    <td class="text-center">
+                        <button type="button" onclick="hapusItemObat('${item.kode_obat}')" class="btn btn-link text-danger p-0">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updatePreview() {
+            document.getElementById('prevNoKwitansi').textContent = document.getElementById('no_kwitansi').value;
+            document.getElementById('prevTgl').textContent = formatTanggal(document.getElementById('tgl_kwitansi').value);
+            document.getElementById('prevMetode').textContent = document.getElementById('metode_bayar').value;
+
+            const idKlinik = Number(document.getElementById('id_klinik').value);
+            const klinik = listKlinik.find(k => k.id_klinik === idKlinik);
+            if (klinik) {
+                document.getElementById('prevNamaKlinik').textContent = klinik.nama_klinik;
+                document.getElementById('prevAlamatKlinik').textContent = `${klinik.alamat}, ${klinik.kota}`;
+                document.getElementById('prevTelpKlinik').textContent = `Telp: ${klinik.no_telp}`;
+            }
+
+            const noPasien = document.getElementById('no_pasien').value;
+            const pasien = listPasien.find(p => p.no_pasien === noPasien);
+            document.getElementById('prevNoPasien').textContent = pasien ? pasien.no_pasien : '-';
+            document.getElementById('prevNamaPasien').textContent = pasien ? pasien.nama_pasien : '-';
+            document.getElementById('prevAlamatPasien').textContent = pasien ? pasien.alamat : '-';
+            document.getElementById('prevTelpPasien').textContent = pasien ? pasien.telp : '-';
+
+            const kodeDokter = document.getElementById('kode_dokter').value;
+            const dokter = listDokter.find(d => d.kode_dokter === kodeDokter);
+            const tarifDokter = dokter ? Number(dokter.tarif) : 0;
+            document.getElementById('prevKodeDokter').textContent = dokter ? dokter.kode_dokter : '-';
+            document.getElementById('prevNamaDokter').textContent = dokter ? dokter.nama_dokter : '-';
+            document.getElementById('prevSpesialis').textContent = dokter ? dokter.spesialis : '-';
+            document.getElementById('prevTarifDokter').textContent = formatRupiah(tarifDokter);
+            document.getElementById('prevRingkasDokter').textContent = formatRupiah(tarifDokter);
+
+            const prevTbody = document.getElementById('prevTabelObat');
+            if (keranjangObat.length === 0) {
+                prevTbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-2">Tidak ada obat</td></tr>';
+            } else {
+                prevTbody.innerHTML = keranjangObat.map(item => `
+                    <tr>
+                        <td class="font-mono">${item.kode_obat}</td>
+                        <td>${item.nama_obat}</td>
+                        <td class="text-end font-mono">${formatRupiah(item.harga)}</td>
+                        <td class="text-center font-mono">${item.qty}</td>
+                        <td class="text-end font-mono">${formatRupiah(item.jumlah)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            const totalObat = keranjangObat.reduce((sum, item) => sum + item.jumlah, 0);
+            const totalBayar = tarifDokter + totalObat;
+
+            document.getElementById('prevTotalObat').textContent = formatRupiah(totalObat);
+            document.getElementById('prevTotalBayar').textContent = formatRupiah(totalBayar);
+        }
+
+        ['id_klinik', 'no_pasien', 'kode_dokter', 'tgl_kwitansi', 'metode_bayar'].forEach(id => {
+            document.getElementById(id).addEventListener('change', updatePreview);
+        });
+
+        document.getElementById('formKwitansi').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const noKwitansi = document.getElementById('no_kwitansi').value;
+            const noPasien = document.getElementById('no_pasien').value;
+            const kodeDokter = document.getElementById('kode_dokter').value;
+            const idKlinik = Number(document.getElementById('id_klinik').value);
+
+            const dokter = listDokter.find(d => d.kode_dokter === kodeDokter);
+            const tarifDokter = dokter ? Number(dokter.tarif) : 0;
+            const totalObat = keranjangObat.reduce((sum, item) => sum + item.jumlah, 0);
+            const totalBayar = tarifDokter + totalObat;
+
+            const btnSubmit = document.getElementById('btnSimpanKwitansi');
+            btnSubmit.disabled = true;
+
+            const { error: errKwitansi } = await window.db.from('kwitansi').insert([{
+                no_kwitansi: noKwitansi,
+                no_pasien: noPasien,
+                tgl_kwitansi: document.getElementById('tgl_kwitansi').value,
+                kode_dokter: kodeDokter,
+                id_klinik: idKlinik,
+                keluhan: document.getElementById('keluhan').value.trim() || '-',
+                total_obat: totalObat,
+                total_bayar: totalBayar,
+                metode_bayar: document.getElementById('metode_bayar').value
+            }]);
+
+            if (errKwitansi) {
+                btnSubmit.disabled = false;
+                Swal.fire('Gagal Menyimpan Kwitansi', errKwitansi.message, 'error');
+                return;
+            }
+
+            if (keranjangObat.length > 0) {
+                const detailPayload = keranjangObat.map(item => ({
+                    no_kwitansi: noKwitansi,
+                    kode_obat: item.kode_obat,
+                    qty: item.qty,
+                    jumlah: item.jumlah
+                }));
+
+                await window.db.from('detail_kwitansi').insert(detailPayload);
+
+                for (const item of keranjangObat) {
+                    const obatMaster = listObat.find(o => o.kode_obat === item.kode_obat);
+                    if (obatMaster) {
+                        const stokBaru = Math.max(0, obatMaster.stok - item.qty);
+                        await window.db.from('obat').update({ stok: stokBaru }).eq('kode_obat', item.kode_obat);
+                    }
+                }
+            }
+
+            btnSubmit.disabled = false;
+            const hasil = await Swal.fire({
+                icon: 'success',
+                title: `Kwitansi ${noKwitansi} Tersimpan!`,
+                text: 'Stok obat telah diperbarui. Cetak kwitansi sekarang?',
+                showCancelButton: true,
+                confirmButtonText: 'Cetak Kwitansi',
+                cancelButtonText: 'Transaksi Baru'
+            });
+
+            if (hasil.isConfirmed) {
+                window.print();
+            }
+
+            keranjangObat = [];
+            renderKeranjang();
+            document.getElementById('formKwitansi').reset();
+            initFormKasir();
+        });
+
+        initFormKasir();
+    </script>
+</body>
+</html>
