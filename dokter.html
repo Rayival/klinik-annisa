@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Dokter — Klinik Annisa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="assets/css/custom.css" rel="stylesheet">
+</head>
+<body>
+
+    <aside class="sidebar-wrapper no-print" id="sidebarMenu">
+        <div class="sidebar-brand d-flex align-items-center gap-3">
+            <div class="bg-white text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                <i class="bi bi-heart-pulse-fill fs-5"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 fw-bold text-white">Klinik Annisa</h6>
+                <small class="text-white-50" style="font-size: 0.75rem;">SIM Klinik & Apotek</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav mt-3">
+            <div class="px-4 mb-2 text-uppercase text-white-50" style="font-size: 0.7rem; letter-spacing: 0.08em;">Menu Utama</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="pasien.html"><i class="bi bi-people-fill"></i> Data Pasien</a></li>
+                <li class="nav-item"><a class="nav-link active" href="dokter.html"><i class="bi bi-person-badge-fill"></i> Data Dokter</a></li>
+                <li class="nav-item"><a class="nav-link" href="obat.html"><i class="bi bi-capsule"></i> Data Obat</a></li>
+            </ul>
+            <div class="px-4 mt-4 mb-2 text-uppercase text-white-50" style="font-size: 0.7rem; letter-spacing: 0.08em;">Transaksi & Laporan</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="kwitansi-buat.html"><i class="bi bi-receipt-cutoff"></i> Buat Kwitansi</a></li>
+                <li class="nav-item"><a class="nav-link" href="kwitansi-riwayat.html"><i class="bi bi-clock-history"></i> Riwayat Kwitansi</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="topbar-clinic bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center no-print">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-secondary d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+                <div>
+                    <h5 class="mb-0 fw-bold">Manajemen Data Dokter</h5>
+                    <small class="text-muted">Kelola data dokter, poli spesialis, tarif konsultasi, dan jadwal</small>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button onclick="window.print()" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3">
+                    <i class="bi bi-printer me-1"></i> Cetak Daftar
+                </button>
+                <button onclick="bukaFormTambah()" class="btn btn-primary btn-sm px-3 py-2 rounded-3 fw-semibold">
+                    <i class="bi bi-plus-lg me-1"></i> Tambah Dokter
+                </button>
+            </div>
+        </header>
+
+        <main class="p-4">
+            <div class="d-none d-print-block text-center border-bottom pb-3 mb-4">
+                <h4 class="fw-bold mb-0">KLINIK ANNISA</h4>
+                <p class="mb-0 small">Jl. Percetakan Negara No. 2, Jakarta — Telp: (021) 4248951</p>
+                <h6 class="fw-bold mt-3 text-uppercase">Daftar Dokter & Tarif Konsultasi</h6>
+            </div>
+
+            <div class="card-clinic p-3 mb-3 no-print">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-5">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="text" id="inputCariDokter" class="form-control border-start-0" placeholder="Cari Kode, Nama Dokter, atau Spesialis...">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <select id="filterStatus" class="form-select">
+                            <option value="">Semua Status Praktik</option>
+                            <option value="true">Aktif Praktik</option>
+                            <option value="false">Cuti / Nonaktif</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 text-md-end">
+                        <span class="text-muted small">Menampilkan <strong id="jumlahTampil">0</strong> dokter</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-clinic overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-clinic mb-0">
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Nama Dokter</th>
+                                <th>Spesialis / Poli</th>
+                                <th>Tarif Konsultasi</th>
+                                <th>Jadwal Praktik</th>
+                                <th>Status</th>
+                                <th class="text-end no-print">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyDokter">
+                            <tr><td colspan="7" class="text-center py-4 text-muted">Memuat data dokter...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="offcanvas offcanvas-end no-print" tabindex="-1" id="offcanvasDokter" style="width: 420px;">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold" id="judulFormDokter">Tambah Dokter Baru</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <form id="formDokter">
+                <input type="hidden" id="modeForm" value="create">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Kode Dokter *</label>
+                        <input type="text" id="kode_dokter" class="form-control font-mono fw-bold bg-light" required readonly>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label small fw-semibold">Status Praktik *</label>
+                        <select id="status_aktif" class="form-select" required>
+                            <option value="true">Aktif Praktik</option>
+                            <option value="false">Cuti / Nonaktif</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Nama Dokter & Gelar *</label>
+                        <input type="text" id="nama_dokter" class="form-control" required placeholder="Contoh: dr. Dewi">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Spesialis / Poli *</label>
+                        <input type="text" id="spesialis" class="form-control" required placeholder="Contoh: Anak, Umum, Gigi">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Tarif Konsultasi (Rp) *</label>
+                        <input type="number" id="tarif" class="form-control font-mono" min="0" step="1000" required placeholder="60000">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Jadwal Praktik</label>
+                        <input type="text" id="jadwal_praktik" class="form-control" value="Senin - Jumat, 08:00 - 15:00" placeholder="Hari & Jam Praktik">
+                    </div>
+                </div>
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary py-2 fw-semibold">
+                        <i class="bi bi-save me-1"></i> Simpan Data Dokter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script>
+        let dataDokterGlobal = [];
+        const offcanvasEl = new bootstrap.Offcanvas(document.getElementById('offcanvasDokter'));
+
+        async function fetchDokter() {
+            const { data, error } = await window.db
+                .from('dokter')
+                .select('*')
+                .order('kode_dokter', { ascending: true });
+
+            if (error) {
+                Swal.fire('Gagal Memuat', error.message, 'error');
+                return;
+            }
+            dataDokterGlobal = data || [];
+            renderTabelDokter(dataDokterGlobal);
+        }
+
+        function renderTabelDokter(list) {
+            const tbody = document.getElementById('tbodyDokter');
+            document.getElementById('jumlahTampil').textContent = list.length;
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Data dokter tidak ditemukan.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map(d => `
+                <tr>
+                    <td><span class="badge badge-soft-teal font-mono fs-6">${d.kode_dokter}</span></td>
+                    <td class="fw-bold">${d.nama_dokter}</td>
+                    <td><span class="badge bg-light text-dark border">${d.spesialis}</span></td>
+                    <td class="font-mono fw-semibold text-primary">${formatRupiah(d.tarif)}</td>
+                    <td class="small text-muted">${d.jadwal_praktik || '-'}</td>
+                    <td>
+                        ${d.status_aktif 
+                            ? '<span class="badge badge-soft-teal rounded-pill">Aktif</span>' 
+                            : '<span class="badge badge-soft-rose rounded-pill">Cuti</span>'}
+                    </td>
+                    <td class="text-end no-print">
+                        <div class="btn-group btn-group-sm">
+                            <button onclick="bukaFormEdit('${d.kode_dokter}')" class="btn btn-outline-secondary" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button onclick="hapusDokter('${d.kode_dokter}', '${d.nama_dokter}')" class="btn btn-outline-danger" title="Hapus">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterDataDokter() {
+            const keyword = document.getElementById('inputCariDokter').value.toLowerCase();
+            const status = document.getElementById('filterStatus').value;
+
+            const hasil = dataDokterGlobal.filter(d => {
+                const cocokTeks = 
+                    d.kode_dokter.toLowerCase().includes(keyword) ||
+                    d.nama_dokter.toLowerCase().includes(keyword) ||
+                    d.spesialis.toLowerCase().includes(keyword);
+                const cocokStatus = status === '' || String(d.status_aktif) === status;
+                return cocokTeks && cocokStatus;
+            });
+
+            renderTabelDokter(hasil);
+        }
+
+        document.getElementById('inputCariDokter').addEventListener('input', filterDataDokter);
+        document.getElementById('filterStatus').addEventListener('change', filterDataDokter);
+
+        function generateKodeDokter() {
+            if (dataDokterGlobal.length === 0) return 'D1';
+            const angkaList = dataDokterGlobal.map(d => parseInt(d.kode_dokter.replace(/\D/g, '')) || 0);
+            return 'D' + (Math.max(...angkaList) + 1);
+        }
+
+        function bukaFormTambah() {
+            document.getElementById('formDokter').reset();
+            document.getElementById('modeForm').value = 'create';
+            document.getElementById('judulFormDokter').textContent = 'Tambah Dokter Baru';
+            document.getElementById('kode_dokter').value = generateKodeDokter();
+            document.getElementById('jadwal_praktik').value = 'Senin - Jumat, 08:00 - 15:00';
+            offcanvasEl.show();
+        }
+
+        function bukaFormEdit(kodeDokter) {
+            const dokter = dataDokterGlobal.find(d => d.kode_dokter === kodeDokter);
+            if (!dokter) return;
+
+            document.getElementById('modeForm').value = 'edit';
+            document.getElementById('judulFormDokter').textContent = 'Edit Data Dokter';
+            document.getElementById('kode_dokter').value = dokter.kode_dokter;
+            document.getElementById('nama_dokter').value = dokter.nama_dokter;
+            document.getElementById('spesialis').value = dokter.spesialis;
+            document.getElementById('tarif').value = dokter.tarif;
+            document.getElementById('jadwal_praktik').value = dokter.jadwal_praktik || '';
+            document.getElementById('status_aktif').value = String(dokter.status_aktif);
+            offcanvasEl.show();
+        }
+
+        document.getElementById('formDokter').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const mode = document.getElementById('modeForm').value;
+            const payload = {
+                kode_dokter: document.getElementById('kode_dokter').value.trim(),
+                nama_dokter: document.getElementById('nama_dokter').value.trim(),
+                spesialis: document.getElementById('spesialis').value.trim(),
+                tarif: parseFloat(document.getElementById('tarif').value),
+                jadwal_praktik: document.getElementById('jadwal_praktik').value.trim(),
+                status_aktif: document.getElementById('status_aktif').value === 'true'
+            };
+
+            let res;
+            if (mode === 'create') {
+                res = await window.db.from('dokter').insert([payload]);
+            } else {
+                const { kode_dokter, ...updateFields } = payload;
+                res = await window.db.from('dokter').update(updateFields).eq('kode_dokter', kode_dokter);
+            }
+
+            if (res.error) {
+                Swal.fire('Gagal Menyimpan', res.error.message, 'error');
+                return;
+            }
+
+            offcanvasEl.hide();
+            Swal.fire({ icon: 'success', title: 'Tersimpan', timer: 1300, showConfirmButton: false });
+            fetchDokter();
+        });
+
+        async function hapusDokter(kodeDokter, nama) {
+            const konfirmasi = await Swal.fire({
+                title: `Hapus ${nama}?`,
+                text: `Data dokter ${kodeDokter} akan dihapus jika belum pernah tercatat pada kwitansi.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            });
+
+            if (!konfirmasi.isConfirmed) return;
+
+            const { error } = await window.db.from('dokter').delete().eq('kode_dokter', kodeDokter);
+            if (error) {
+                Swal.fire('Tidak Dapat Dihapus', 'Dokter ini sudah memiliki riwayat transaksi kwitansi.', 'error');
+                return;
+            }
+
+            Swal.fire({ icon: 'success', title: 'Terhapus', timer: 1200, showConfirmButton: false });
+            fetchDokter();
+        }
+
+        fetchDokter();
+    </script>
+</body>
+</html>
