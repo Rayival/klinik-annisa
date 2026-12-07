@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pasien — Klinik Annisa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="assets/css/custom.css" rel="stylesheet">
+    <style>
+        /* Pengaturan khusus cetak kartu vs cetak tabel */
+        @media print {
+            body.print-card-mode .area-tabel-pasien {
+                display: none !important;
+            }
+            body.print-card-mode #modalKartuPasien {
+                position: static !important;
+                display: block !important;
+                opacity: 1 !important;
+            }
+            body.print-card-mode .modal-dialog {
+                margin: 0 !important;
+                max-width: 380px !important;
+            }
+            body.print-card-mode .modal-header,
+            body.print-card-mode .modal-footer {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar-wrapper no-print" id="sidebarMenu">
+        <div class="sidebar-brand d-flex align-items-center gap-3">
+            <div class="bg-white text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                <i class="bi bi-heart-pulse-fill fs-5"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 fw-bold text-white">Klinik Annisa</h6>
+                <small class="text-white-50" style="font-size: 0.75rem;">SIM Klinik & Apotek</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav mt-3">
+            <div class="px-4 mb-2 text-uppercase text-white-50" style="font-size: 0.7rem; letter-spacing: 0.08em;">Menu Utama</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link active" href="pasien.html"><i class="bi bi-people-fill"></i> Data Pasien</a></li>
+                <li class="nav-item"><a class="nav-link" href="dokter.html"><i class="bi bi-person-badge-fill"></i> Data Dokter</a></li>
+                <li class="nav-item"><a class="nav-link" href="obat.html"><i class="bi bi-capsule"></i> Data Obat</a></li>
+            </ul>
+            <div class="px-4 mt-4 mb-2 text-uppercase text-white-50" style="font-size: 0.7rem; letter-spacing: 0.08em;">Transaksi & Laporan</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="kwitansi-buat.html"><i class="bi bi-receipt-cutoff"></i> Buat Kwitansi</a></li>
+                <li class="nav-item"><a class="nav-link" href="kwitansi-riwayat.html"><i class="bi bi-clock-history"></i> Riwayat Kwitansi</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="main-content">
+        <header class="topbar-clinic bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center no-print">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-secondary d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+                <div>
+                    <h5 class="mb-0 fw-bold">Manajemen Data Pasien</h5>
+                    <small class="text-muted">Kelola rekam identitas pasien, pencarian, dan cetak kartu</small>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button onclick="cetakDaftarPasien()" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3">
+                    <i class="bi bi-printer me-1"></i> Cetak Daftar
+                </button>
+                <button onclick="bukaFormTambah()" class="btn btn-primary btn-sm px-3 py-2 rounded-3 fw-semibold">
+                    <i class="bi bi-person-plus-fill me-1"></i> Tambah Pasien
+                </button>
+            </div>
+        </header>
+
+        <main class="p-4 area-tabel-pasien">
+            <!-- KOP CETAK (Hanya tampil saat di-print) -->
+            <div class="d-none d-print-block text-center border-bottom pb-3 mb-4">
+                <h4 class="fw-bold mb-0">KLINIK ANNISA</h4>
+                <p class="mb-0 small">Jl. Percetakan Negara No. 2, Jakarta — Telp: (021) 4248951</p>
+                <h6 class="fw-bold mt-3 text-uppercase">Laporan Data Master Pasien</h6>
+            </div>
+
+            <!-- PANEL PENCARIAN & FILTER -->
+            <div class="card-clinic p-3 mb-3 no-print">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="text" id="inputCariPasien" class="form-control border-start-0" placeholder="Cari No. Pasien, Nama, NIK, atau Alamat...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="filterGender" class="form-select">
+                            <option value="">Semua Jenis Kelamin</option>
+                            <option value="L">Laki-laki (L)</option>
+                            <option value="P">Perempuan (P)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 text-md-end">
+                        <span class="text-muted small">Menampilkan <strong id="jumlahTampil">0</strong> data pasien</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABEL DATA PASIEN -->
+            <div class="card-clinic overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-clinic mb-0">
+                        <thead>
+                            <tr>
+                                <th>No. Pasien</th>
+                                <th>Identitas Pasien</th>
+                                <th>L/P & Gol. Darah</th>
+                                <th>Alamat & Telepon</th>
+                                <th>Catatan Alergi</th>
+                                <th class="text-end no-print">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPasien">
+                            <tr><td colspan="6" class="text-center py-4 text-muted">Memuat data pasien...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- OFFCANVAS FORM TAMBAH / EDIT PASIEN -->
+    <div class="offcanvas offcanvas-end no-print" tabindex="-1" id="offcanvasPasien" style="width: 440px;">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold" id="judulFormPasien">Tambah Pasien Baru</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <form id="formPasien">
+                <input type="hidden" id="modeForm" value="create">
+                
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">No. Pasien *</label>
+                        <input type="text" id="no_pasien" class="form-control font-mono fw-bold bg-light" required readonly>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label small fw-semibold">NIK (16 Digit)</label>
+                        <input type="text" id="nik" class="form-control font-mono" maxlength="16" placeholder="3278xxxxxxxxxxxx">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Nama Lengkap Pasien *</label>
+                        <input type="text" id="nama_pasien" class="form-control" required placeholder="Contoh: Hanifah">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Jenis Kelamin *</label>
+                        <select id="jenis_kelamin" class="form-select" required>
+                            <option value="L">Laki-laki</option>
+                            <option value="P">Perempuan</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Golongan Darah</label>
+                        <select id="gol_darah" class="form-select">
+                            <option value="-">Tidak Tahu (-)</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="AB">AB</option>
+                            <option value="O">O</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Tanggal Lahir</label>
+                        <input type="date" id="tgl_lahir" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">No. Telepon / HP *</label>
+                        <input type="text" id="telp" class="form-control" required placeholder="0812xxxxxxxx">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Alamat Lengkap *</label>
+                        <textarea id="alamat" class="form-control" rows="2" required placeholder="Contoh: Rawasari, Jakarta"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Catatan Alergi Obat / Makanan</label>
+                        <input type="text" id="catatan_alergi" class="form-control" value="-" placeholder="Kosongkan atau isi '-' jika tidak ada">
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary py-2 fw-semibold" id="btnSimpanPasien">
+                        <i class="bi bi-save me-1"></i> Simpan Data Pasien
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PREVIEW & CETAK KARTU PASIEN -->
+    <div class="modal fade" id="modalKartuPasien" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">Kartu Berobat Pasien</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body d-flex justify-content-center bg-light p-4">
+                    <!-- DESAIN KARTU BEROBAT -->
+                    <div class="border rounded-4 bg-white shadow-sm overflow-hidden" style="width: 350px;">
+                        <div class="bg-primary text-white p-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0 fw-bold">KLINIK ANNISA</h6>
+                                <small style="font-size: 0.7rem; opacity: 0.85;">Jl. Percetakan Negara No. 2, Jakarta</small>
+                            </div>
+                            <i class="bi bi-heart-pulse-fill fs-3"></i>
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge badge-soft-teal font-mono fs-6" id="kartuNoPasien">P1</span>
+                                <span class="badge bg-light text-dark border" id="kartuGolDarah">Gol. Darah: O</span>
+                            </div>
+                            <h5 class="fw-bold mb-1" id="kartuNama">-</h5>
+                            <p class="text-muted small font-mono mb-2" id="kartuNik">NIK: -</p>
+                            <hr class="my-2">
+                            <div class="small">
+                                <div class="mb-1"><span class="text-muted">Tgl Lahir:</span> <strong id="kartuTglLahir">-</strong></div>
+                                <div class="mb-1"><span class="text-muted">Telepon:</span> <strong id="kartuTelp">-</strong></div>
+                                <div class="mb-1"><span class="text-muted">Alamat:</span> <span id="kartuAlamat">-</span></div>
+                                <div class="mt-2 p-2 rounded bg-danger bg-opacity-10 text-danger" style="font-size: 0.78rem;">
+                                    <strong>Catatan Alergi:</strong> <span id="kartuAlergi">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" onclick="cetakKartuSekarang()" class="btn btn-primary btn-sm">
+                        <i class="bi bi-printer me-1"></i> Cetak Kartu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script>
+        let dataPasienGlobal = [];
+        const offcanvasEl = new bootstrap.Offcanvas(document.getElementById('offcanvasPasien'));
+        const modalKartuEl = new bootstrap.Modal(document.getElementById('modalKartuPasien'));
+
+        async function fetchPasien() {
+            const { data, error } = await db
+                .from('pasien')
+                .select('*')
+                .order('created_at', { ascending: true });
+
+            if (error) {
+                Swal.fire('Gagal Memuat', error.message, 'error');
+                return;
+            }
+            dataPasienGlobal = data || [];
+            renderTabelPasien(dataPasienGlobal);
+        }
+
+        function renderTabelPasien(list) {
+            const tbody = document.getElementById('tbodyPasien');
+            document.getElementById('jumlahTampil').textContent = list.length;
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Data pasien tidak ditemukan.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map(p => {
+                const adaAlergi = p.catatan_alergi && p.catatan_alergi !== '-';
+                return `
+                    <tr>
+                        <td><span class="badge badge-soft-teal font-mono fs-6">${p.no_pasien}</span></td>
+                        <td>
+                            <div class="fw-bold">${p.nama_pasien}</div>
+                            <small class="text-muted font-mono">NIK: ${p.nik || '-'}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border me-1">${p.jenis_kelamin || '-'}</span>
+                            <span class="badge bg-light text-danger border">Gol: ${p.gol_darah || '-'}</span>
+                            <div class="small text-muted mt-1">${formatTanggal(p.tgl_lahir)}</div>
+                        </td>
+                        <td>
+                            <div>${p.alamat}</div>
+                            <small class="text-muted font-mono"><i class="bi bi-telephone me-1"></i>${p.telp}</small>
+                        </td>
+                        <td>
+                            ${adaAlergi 
+                                ? `<span class="badge badge-soft-rose"><i class="bi bi-exclamation-triangle me-1"></i>${p.catatan_alergi}</span>` 
+                                : `<span class="text-muted small">Tidak ada</span>`}
+                        </td>
+                        <td class="text-end no-print">
+                            <div class="btn-group btn-group-sm">
+                                <button onclick="lihatKartu('${p.no_pasien}')" class="btn btn-outline-primary" title="Cetak Kartu Pasien">
+                                    <i class="bi bi-person-vcard"></i>
+                                </button>
+                                <button onclick="bukaFormEdit('${p.no_pasien}')" class="btn btn-outline-secondary" title="Edit Data">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button onclick="hapusPasien('${p.no_pasien}', '${p.nama_pasien}')" class="btn btn-outline-danger" title="Hapus">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterDataPasien() {
+            const keyword = document.getElementById('inputCariPasien').value.toLowerCase();
+            const gender = document.getElementById('filterGender').value;
+
+            const hasil = dataPasienGlobal.filter(p => {
+                const cocokTeks = 
+                    p.no_pasien.toLowerCase().includes(keyword) ||
+                    p.nama_pasien.toLowerCase().includes(keyword) ||
+                    (p.nik && p.nik.toLowerCase().includes(keyword)) ||
+                    p.alamat.toLowerCase().includes(keyword);
+                const cocokGender = gender === '' || p.jenis_kelamin === gender;
+                return cocokTeks && cocokGender;
+            });
+
+            renderTabelPasien(hasil);
+        }
+
+        document.getElementById('inputCariPasien').addEventListener('input', filterDataPasien);
+        document.getElementById('filterGender').addEventListener('change', filterDataPasien);
+
+        function generateKodePasien() {
+            if (dataPasienGlobal.length === 0) return 'P1';
+            const angkaList = dataPasienGlobal.map(p => parseInt(p.no_pasien.replace(/\D/g, '')) || 0);
+            const maxAngka = Math.max(...angkaList);
+            return 'P' + (maxAngka + 1);
+        }
+
+        function bukaFormTambah() {
+            document.getElementById('formPasien').reset();
+            document.getElementById('modeForm').value = 'create';
+            document.getElementById('judulFormPasien').textContent = 'Tambah Pasien Baru';
+            document.getElementById('no_pasien').value = generateKodePasien();
+            document.getElementById('catatan_alergi').value = '-';
+            offcanvasEl.show();
+        }
+
+        function bukaFormEdit(noPasien) {
+            const pasien = dataPasienGlobal.find(p => p.no_pasien === noPasien);
+            if (!pasien) return;
+
+            document.getElementById('modeForm').value = 'edit';
+            document.getElementById('judulFormPasien').textContent = 'Edit Data Pasien';
+            document.getElementById('no_pasien').value = pasien.no_pasien;
+            document.getElementById('nik').value = pasien.nik || '';
+            document.getElementById('nama_pasien').value = pasien.nama_pasien;
+            document.getElementById('jenis_kelamin').value = pasien.jenis_kelamin || 'L';
+            document.getElementById('gol_darah').value = pasien.gol_darah || '-';
+            document.getElementById('tgl_lahir').value = pasien.tgl_lahir || '';
+            document.getElementById('telp').value = pasien.telp;
+            document.getElementById('alamat').value = pasien.alamat;
+            document.getElementById('catatan_alergi').value = pasien.catatan_alergi || '-';
+            offcanvasEl.show();
+        }
+
+        document.getElementById('formPasien').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const mode = document.getElementById('modeForm').value;
+            const payload = {
+                no_pasien: document.getElementById('no_pasien').value.trim(),
+                nik: document.getElementById('nik').value.trim() || null,
+                nama_pasien: document.getElementById('nama_pasien').value.trim(),
+                jenis_kelamin: document.getElementById('jenis_kelamin').value,
+                gol_darah: document.getElementById('gol_darah').value,
+                tgl_lahir: document.getElementById('tgl_lahir').value || null,
+                telp: document.getElementById('telp').value.trim(),
+                alamat: document.getElementById('alamat').value.trim(),
+                catatan_alergi: document.getElementById('catatan_alergi').value.trim() || '-'
+            };
+
+            let res;
+            if (mode === 'create') {
+                res = await db.from('pasien').insert([payload]);
+            } else {
+                const { no_pasien, ...updateFields } = payload;
+                res = await db.from('pasien').update(updateFields).eq('no_pasien', no_pasien);
+            }
+
+            if (res.error) {
+                Swal.fire('Gagal Menyimpan', res.error.message, 'error');
+                return;
+            }
+
+            offcanvasEl.hide();
+            Swal.fire({
+                icon: 'success',
+                title: mode === 'create' ? 'Pasien Ditambahkan' : 'Data Diperbarui',
+                timer: 1500,
+                showConfirmButton: false
+            });
+            fetchPasien();
+        });
+
+        async function hapusPasien(noPasien, nama) {
+            const konfirmasi = await Swal.fire({
+                title: `Hapus ${nama}?`,
+                text: `Data pasien ${noPasien} akan dihapus permanen jika belum memiliki riwayat kwitansi.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            });
+
+            if (!konfirmasi.isConfirmed) return;
+
+            const { error } = await db.from('pasien').delete().eq('no_pasien', noPasien);
+            if (error) {
+                Swal.fire('Tidak Dapat Dihapus', 'Pasien ini sudah memiliki riwayat transaksi kwitansi di database.', 'error');
+                return;
+            }
+
+            Swal.fire({ icon: 'success', title: 'Terhapus', timer: 1200, showConfirmButton: false });
+            fetchPasien();
+        }
+
+        function lihatKartu(noPasien) {
+            const p = dataPasienGlobal.find(item => item.no_pasien === noPasien);
+            if (!p) return;
+
+            document.getElementById('kartuNoPasien').textContent = p.no_pasien;
+            document.getElementById('kartuGolDarah').textContent = `Gol. Darah: ${p.gol_darah || '-'}`;
+            document.getElementById('kartuNama').textContent = p.nama_pasien;
+            document.getElementById('kartuNik').textContent = `NIK: ${p.nik || '-'}`;
+            document.getElementById('kartuTglLahir').textContent = formatTanggal(p.tgl_lahir);
+            document.getElementById('kartuTelp').textContent = p.telp;
+            document.getElementById('kartuAlamat').textContent = p.alamat;
+            document.getElementById('kartuAlergi').textContent = p.catatan_alergi || '-';
+            modalKartuEl.show();
+        }
+
+        function cetakKartuSekarang() {
+            document.body.classList.add('print-card-mode');
+            window.print();
+            document.body.classList.remove('print-card-mode');
+        }
+
+        function cetakDaftarPasien() {
+            document.body.classList.remove('print-card-mode');
+            window.print();
+        }
+
+        fetchPasien();
+    </script>
+</body>
+</html>
