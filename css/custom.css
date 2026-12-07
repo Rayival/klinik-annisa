@@ -1,0 +1,151 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --bs-primary: #0f766e;
+    --bs-primary-rgb: 15, 118, 110;
+    --bs-body-bg: #f4f7f6;
+    --bs-body-color: #1e293b;
+    --clinic-sidebar-bg: #0b4f4a;
+    --clinic-accent: #e07a5f;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    overflow-x: hidden;
+}
+
+.font-mono {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.btn-primary {
+    background-color: #0f766e;
+    border-color: #0f766e;
+}
+.btn-primary:hover, .btn-primary:focus {
+    background-color: #0d5c63;
+    border-color: #0d5c63;
+}
+.text-primary {
+    color: #0f766e !important;
+}
+.bg-primary {
+    background-color: #0f766e !important;
+}
+
+.sidebar-wrapper {
+    width: 260px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0b4f4a 0%, #0f766e 100%);
+    color: #ffffff;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1030;
+    transition: all 0.3s ease;
+}
+
+.sidebar-brand {
+    padding: 1.5rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.78);
+    padding: 0.75rem 1.25rem;
+    margin: 0.2rem 0.75rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    font-size: 0.925rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.2s;
+}
+
+.sidebar-nav .nav-link:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-nav .nav-link.active {
+    color: #0f766e;
+    background-color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.main-content {
+    margin-left: 260px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-clinic {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.85rem;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+}
+
+.table-clinic thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.85rem 1rem;
+}
+
+.table-clinic tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+}
+
+.badge-soft-teal {
+    background-color: #ccfbf1;
+    color: #0f766e;
+}
+.badge-soft-amber {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+.badge-soft-rose {
+    background-color: #ffe4e6;
+    color: #be123c;
+}
+
+@media print {
+    .no-print, .sidebar-wrapper, .topbar-clinic {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    body {
+        background: #ffffff !important;
+    }
+    .card-clinic {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .sidebar-wrapper {
+        margin-left: -260px;
+    }
+    .sidebar-wrapper.show {
+        margin-left: 0;
+    }
+    .main-content {
+        margin-left: 0;
+    }
+}
